@@ -2,7 +2,7 @@
 //  MigrationManagerTests.swift
 //  KeychainTo1PasswordTests
 //
-//  Tests for MigrationState, KeychainItem model, and MigrationDirection.
+//  Tests for MigrationState and MigrationDirection.
 //
 //  Created by Jordan Koch on 5/14/26.
 //  Copyright © 2026 Jordan Koch. All rights reserved.
@@ -71,7 +71,7 @@ final class MigrationManagerTests: XCTestCase {
         state.phase = .idle
         XCTAssertFalse(state.isRunning)
 
-        state.phase = .readingKeychain
+        state.phase = .preparing
         XCTAssertTrue(state.isRunning)
 
         state.phase = .migrating
@@ -117,8 +117,8 @@ final class MigrationManagerTests: XCTestCase {
     // MARK: - MigrationDirection
 
     func testMigrationDirectionRawValues() {
-        XCTAssertEqual(MigrationDirection.fromOnePassword.rawValue, "1Password → Keychain")
-        XCTAssertEqual(MigrationDirection.toOnePassword.rawValue, "Keychain → 1Password")
+        XCTAssertEqual(MigrationDirection.fromOnePassword.rawValue, "1Password → Passwords")
+        XCTAssertEqual(MigrationDirection.toOnePassword.rawValue, "Passwords → 1Password")
     }
 
     func testMigrationDirectionAllCases() {

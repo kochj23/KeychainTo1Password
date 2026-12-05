@@ -11,7 +11,7 @@ import Foundation
 /// Represents the overall state of the migration process
 enum MigrationPhase: Sendable {
     case idle
-    case readingKeychain
+    case preparing
     case migrating
     case completed
     case failed(String)
@@ -38,7 +38,6 @@ final class MigrationState {
     var skippedCount: Int = 0
     var currentItemName: String = ""
     var errors: [MigrationError] = []
-    var keychainItems: [KeychainItem] = []
 
     var progress: Double {
         guard totalItems > 0 else { return 0 }
@@ -47,7 +46,7 @@ final class MigrationState {
 
     var isRunning: Bool {
         switch phase {
-        case .readingKeychain, .migrating:
+        case .preparing, .migrating:
             return true
         default:
             return false
@@ -63,7 +62,6 @@ final class MigrationState {
         skippedCount = 0
         currentItemName = ""
         errors = []
-        keychainItems = []
     }
 }
 

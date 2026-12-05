@@ -9,6 +9,7 @@
 //
 
 import SwiftUI
+import UniformTypeIdentifiers
 
 struct ContentView: View {
     @State private var manager = MigrationManager()
@@ -32,6 +33,7 @@ struct ContentView: View {
                         if manager.isInitialized {
                             DirectionPickerCard(manager: manager)
                             VaultSelectionCard(manager: manager)
+                            if manager.direction == .toOnePassword { SourceFileCard(manager: manager) }
                             ItemListCard(manager: manager)
                             MigrationControlCard(manager: manager)
                         } else if manager.initError == nil {
@@ -45,6 +47,8 @@ struct ContentView: View {
                         if manager.state.phase.isCompleted {
                             SummaryCard(state: manager.state, showErrors: $showErrors)
                         }
+
+                        CleanupCard(manager: manager)
 
                         if let failMsg = manager.state.phase.failureMessage {
                             ErrorBanner(message: failMsg)
@@ -78,7 +82,7 @@ struct HeaderView: View {
                     .font(.system(size: 18, weight: .bold))
                     .foregroundColor(AppColors.textPrimary)
 
-                Text("Bidirectional migration: 1Password ↔ macOS Keychain")
+                Text("Move logins between 1Password and the macOS Passwords app")
                     .font(.system(size: 11))
                     .foregroundColor(AppColors.textTertiary)
             }
@@ -122,11 +126,7 @@ struct DirectionPickerCard: View {
             }
             .pickerStyle(.segmented)
             .onChange(of: manager.direction) {
-                manager.opItems = []
-                manager.keychainItems = []
-                manager.selectedOPItems.removeAll()
-                manager.selectedKeychainItems.removeAll()
-                manager.state.reset()
+                manager.clearItems()
             }
         }
         .padding(14)
@@ -155,19 +155,18 @@ struct VaultSelectionCard: View {
                 .pickerStyle(.menu)
                 .frame(maxWidth: .infinity)
                 .onChange(of: manager.selectedVault) {
-                    manager.opItems = []
-                    manager.keychainItems = []
-                    manager.selectedOPItems.removeAll()
-                    manager.selectedKeychainItems.removeAll()
+                    if manager.direction == .fromOnePassword { manager.clearItems() }
                 }
 
-                Button {
-                    Task { await manager.loadItems() }
-                } label: {
-                    Label("Load Items", systemImage: "arrow.clockwise")
+                if manager.direction == .fromOnePassword {
+                    Button {
+                        Task { await manager.loadItems() }
+                    } label: {
+                        Label("Load Items", systemImage: "arrow.clockwise")
+                    }
+                    .buttonStyle(SecondaryButtonStyle())
+                    .disabled(manager.selectedVault == nil || manager.isLoadingItems)
                 }
-                .buttonStyle(SecondaryButtonStyle())
-                .disabled(manager.selectedVault == nil || manager.isLoadingItems)
             }
         }
         .padding(14)
@@ -207,35 +206,21 @@ struct ItemListCard: View {
                 }
 
                 // Options
-                Toggle("Overwrite duplicates", isOn: $manager.overwriteDuplicates)
-                    .font(.system(size: 12))
-                    .foregroundColor(AppColors.textSecondary)
-                    .toggleStyle(.checkbox)
+                if manager.direction == .toOnePassword {
+                    Toggle("Skip logins the vault already has (same title and username)", isOn: $manager.skipDuplicates)
+                        .font(.system(size: 12))
+                        .foregroundColor(AppColors.textSecondary)
+                        .toggleStyle(.checkbox)
+                }
 
                 Divider().background(AppColors.glassBorder)
 
                 ScrollView {
                     LazyVStack(spacing: 4) {
-                        switch manager.direction {
-                        case .fromOnePassword:
-                            ForEach(manager.opItems) { item in
-                                OPItemRow(item: item, isSelected: manager.selectedOPItems.contains(item.id)) {
-                                    if manager.selectedOPItems.contains(item.id) {
-                                        manager.selectedOPItems.remove(item.id)
-                                    } else {
-                                        manager.selectedOPItems.insert(item.id)
-                                    }
-                                }
-                            }
-                        case .toOnePassword:
-                            ForEach(manager.keychainItems) { item in
-                                KeychainItemRow(item: item, isSelected: manager.selectedKeychainItems.contains(item.id)) {
-                                    if manager.selectedKeychainItems.contains(item.id) {
-                                        manager.selectedKeychainItems.remove(item.id)
-                                    } else {
-                                        manager.selectedKeychainItems.insert(item.id)
-                                    }
-                                }
+                        ForEach(manager.items) { item in
+                            CredentialRow(item: item, isSelected: manager.selected.contains(item.id),
+                                          showsMissingPassword: manager.direction == .toOnePassword) {
+                                manager.toggle(item.id)
                             }
                         }
                     }
@@ -250,9 +235,11 @@ struct ItemListCard: View {
 
 // MARK: - Item Rows
 
-struct OPItemRow: View {
-    let item: OPItem
+struct CredentialRow: View {
+    let item: Credential
     let isSelected: Bool
+    /// Rows of a CSV carry their password; a vault listing does not, so "no password" is only said of the former.
+    var showsMissingPassword = false
     let toggle: () -> Void
 
     var body: some View {
@@ -278,7 +265,7 @@ struct OPItemRow: View {
                             .foregroundColor(AppColors.textTertiary)
                             .lineLimit(1)
                     }
-                    if !item.isImportable {
+                    if showsMissingPassword && !item.hasPassword {
                         Text("no password")
                             .font(.system(size: 9, weight: .medium))
                             .foregroundColor(AppColors.warning)
@@ -302,6 +289,8 @@ struct OPItemRow: View {
         .padding(.vertical, 6)
         .contentShape(Rectangle())
         .onTapGesture { toggle() }
+        .accessibilityElement(children: .combine)
+        .accessibilityAddTraits(isSelected ? [.isButton, .isSelected] : .isButton)
         .background(
             RoundedRectangle(cornerRadius: 6)
                 .fill(isSelected ? AppColors.accent.opacity(0.08) : Color.clear)
@@ -309,55 +298,80 @@ struct OPItemRow: View {
     }
 }
 
-struct KeychainItemRow: View {
-    let item: KeychainItem
-    let isSelected: Bool
-    let toggle: () -> Void
+// MARK: - The Passwords export (Passwords → 1Password)
+
+struct SourceFileCard: View {
+    @Bindable var manager: MigrationManager
 
     var body: some View {
-        HStack(spacing: 10) {
-            Image(systemName: isSelected ? "checkmark.circle.fill" : "circle")
-                .foregroundColor(isSelected ? AppColors.accent : AppColors.textTertiary)
-                .font(.system(size: 14))
-
-            Image(systemName: item.type.icon)
-                .foregroundColor(AppColors.textSecondary)
-                .frame(width: 16)
-
-            VStack(alignment: .leading, spacing: 1) {
-                Text(item.displayTitle)
-                    .font(.system(size: 12, weight: .medium))
-                    .foregroundColor(AppColors.textPrimary)
-                    .lineLimit(1)
-
-                if let account = item.account, !account.isEmpty {
-                    Text(account)
-                        .font(.system(size: 10, design: .monospaced))
-                        .foregroundColor(AppColors.textTertiary)
-                        .lineLimit(1)
+        VStack(alignment: .leading, spacing: 10) {
+            Label("Passwords export", systemImage: "doc.text")
+                .font(.system(size: 13, weight: .semibold))
+                .foregroundColor(AppColors.textPrimary)
+            StatusText(text: "In the Passwords app choose File → Export All Passwords…, then pick that file here. "
+                       + "The export is plain text: delete it from this window when the import is done.")
+            HStack {
+                Button {
+                    let panel = NSOpenPanel()
+                    panel.allowedContentTypes = [.commaSeparatedText]
+                    panel.allowsMultipleSelection = false
+                    panel.message = "Choose the CSV exported from the Passwords app"
+                    if panel.runModal() == .OK, let url = panel.url { manager.loadCSV(url) }
+                } label: {
+                    Label("Choose Export…", systemImage: "folder")
                 }
+                .buttonStyle(SecondaryButtonStyle())
+                if let url = manager.sourceCSV {
+                    Text(url.lastPathComponent)
+                        .font(.system(size: 11, design: .monospaced))
+                        .foregroundColor(AppColors.textTertiary)
+                        .lineLimit(1).truncationMode(.middle)
+                }
+                Spacer()
             }
-
-            Spacer()
-
-            Text(item.type.rawValue)
-                .font(.system(size: 10))
-                .foregroundColor(AppColors.textTertiary)
-                .padding(.horizontal, 6)
-                .padding(.vertical, 2)
-                .background(
-                    RoundedRectangle(cornerRadius: 4)
-                        .fill(AppColors.glassBackground)
-                )
         }
-        .padding(.horizontal, 10)
-        .padding(.vertical, 6)
-        .contentShape(Rectangle())
-        .onTapGesture { toggle() }
-        .background(
-            RoundedRectangle(cornerRadius: 6)
-                .fill(isSelected ? AppColors.accent.opacity(0.08) : Color.clear)
-        )
+        .padding(14)
+        .glassCard()
+    }
+}
+
+// MARK: - Plaintext on disk
+
+/// Shown while a plaintext password file exists that this app knows about: what to do with it, and the button that removes it.
+struct CleanupCard: View {
+    @Bindable var manager: MigrationManager
+
+    var body: some View {
+        if let url = manager.handoffURL {
+            card(title: "Import file ready",
+                 text: "In the Passwords app choose File → Import Passwords… and pick this file. It is plain text and is "
+                     + "deleted when you press the button below or quit this app.") {
+                Button("Show in Finder") { NSWorkspace.shared.activateFileViewerSelecting([url]) }
+                    .buttonStyle(SecondaryButtonStyle())
+                Button("Open Passwords") { NSWorkspace.shared.open(URL(fileURLWithPath: "/System/Applications/Passwords.app")) }
+                    .buttonStyle(SecondaryButtonStyle())
+                Button("I've imported it. Delete the file") { manager.deleteHandoff() }
+                    .buttonStyle(AccentButtonStyle())
+            }
+        } else if let url = manager.sourceCSV, manager.state.phase.isCompleted {
+            card(title: "Delete the export",
+                 text: "\(url.lastPathComponent) still holds every exported password in plain text.") {
+                Button("Delete the export file") { manager.deleteSourceCSV() }
+                    .buttonStyle(AccentButtonStyle())
+            }
+        }
+    }
+
+    private func card<Buttons: View>(title: String, text: String, @ViewBuilder buttons: () -> Buttons) -> some View {
+        VStack(alignment: .leading, spacing: 10) {
+            Label(title, systemImage: "exclamationmark.shield.fill")
+                .font(.system(size: 13, weight: .semibold))
+                .foregroundColor(AppColors.warning)
+            StatusText(text: text)
+            HStack { buttons(); Spacer() }
+        }
+        .padding(14)
+        .glassCard()
     }
 }
 
@@ -367,11 +381,11 @@ struct MigrationControlCard: View {
     @Bindable var manager: MigrationManager
 
     var body: some View {
-        if manager.selectedCount > 0 && !manager.state.isRunning {
+        if manager.selectedCount > 0 && !manager.state.isRunning && manager.selectedVault != nil {
             HStack {
                 let label = manager.direction == .fromOnePassword
-                    ? "Import \(manager.selectedCount) to Keychain"
-                    : "Export \(manager.selectedCount) to 1Password"
+                    ? "Create import file for \(manager.selectedCount) login\(manager.selectedCount == 1 ? "" : "s")"
+                    : "Import \(manager.selectedCount) to 1Password"
 
                 Button {
                     Task { await manager.migrate() }
@@ -440,7 +454,7 @@ struct SummaryCard: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 14) {
-            Label("Migration Complete", systemImage: "checkmark.circle.fill")
+            Label("Done", systemImage: "checkmark.circle.fill")
                 .font(.system(size: 13, weight: .semibold))
                 .foregroundColor(AppColors.success)
 
