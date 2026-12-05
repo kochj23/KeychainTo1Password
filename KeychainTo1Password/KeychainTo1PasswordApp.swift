@@ -15,6 +15,10 @@ struct KeychainTo1PasswordApp: App {
             ContentView()
                 .frame(minWidth: 650, minHeight: 600)
                 .frame(width: 650, height: 650)
+                // The plaintext import file never outlives the app.
+                .onReceive(NotificationCenter.default.publisher(for: NSApplication.willTerminateNotification)) { _ in
+                    HandoffFile().removeAll()
+                }
         }
         .windowResizability(.contentMinSize)
     }

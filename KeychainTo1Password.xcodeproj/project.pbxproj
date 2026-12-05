@@ -10,22 +10,19 @@
 		AA000001 /* KeychainTo1PasswordApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = AB000001 /* KeychainTo1PasswordApp.swift */; };
 		AA000002 /* ContentView.swift in Sources */ = {isa = PBXBuildFile; fileRef = AB000002 /* ContentView.swift */; };
 		AA000003 /* DesignSystem.swift in Sources */ = {isa = PBXBuildFile; fileRef = AB000003 /* DesignSystem.swift */; };
-		AA000004 /* KeychainItem.swift in Sources */ = {isa = PBXBuildFile; fileRef = AB000004 /* KeychainItem.swift */; };
+		AA000004 /* Credential.swift in Sources */ = {isa = PBXBuildFile; fileRef = AB000004 /* Credential.swift */; };
 		AA000005 /* MigrationState.swift in Sources */ = {isa = PBXBuildFile; fileRef = AB000005 /* MigrationState.swift */; };
-		AA000006 /* KeychainReader.swift in Sources */ = {isa = PBXBuildFile; fileRef = AB000006 /* KeychainReader.swift */; };
+		AA000006 /* PasswordsCSV.swift in Sources */ = {isa = PBXBuildFile; fileRef = AB000006 /* PasswordsCSV.swift */; };
 		AA000007 /* OnePasswordWriter.swift in Sources */ = {isa = PBXBuildFile; fileRef = AB000007 /* OnePasswordWriter.swift */; };
 		AA000008 /* MigrationManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = AB000008 /* MigrationManager.swift */; };
 		AA000009 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = AB000009 /* Assets.xcassets */; };
-		AA00000A /* Protocols.swift in Sources */ = {isa = PBXBuildFile; fileRef = AB00000C /* Protocols.swift */; };
 		AA00000B /* OPCLIRunner.swift in Sources */ = {isa = PBXBuildFile; fileRef = AB00000D /* OPCLIRunner.swift */; };
 		AA00000C /* OnePasswordReader.swift in Sources */ = {isa = PBXBuildFile; fileRef = AB00000E /* OnePasswordReader.swift */; };
-		AA00000D /* KeychainWriter.swift in Sources */ = {isa = PBXBuildFile; fileRef = AB00000F /* KeychainWriter.swift */; };
+		AA00000D /* HandoffFile.swift in Sources */ = {isa = PBXBuildFile; fileRef = AB00000F /* HandoffFile.swift */; };
 		AA00000E /* OPVault.swift in Sources */ = {isa = PBXBuildFile; fileRef = AB000010 /* OPVault.swift */; };
-		CC000001 /* KeychainReaderTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = CD000001 /* KeychainReaderTests.swift */; };
-		CC000002 /* OnePasswordWriterTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = CD000002 /* OnePasswordWriterTests.swift */; };
+		CC000001 /* PasswordsCSVTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = CD000001 /* PasswordsCSVTests.swift */; };
 		CC000003 /* MigrationManagerTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = CD000003 /* MigrationManagerTests.swift */; };
-		CC000004 /* IntegrationTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = CD000004 /* IntegrationTests.swift */; };
-		CC000005 /* Mocks.swift in Sources */ = {isa = PBXBuildFile; fileRef = CD000005 /* Mocks.swift */; };
+		CC000004 /* MigrationFlowTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = CD000004 /* MigrationFlowTests.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -42,24 +39,21 @@
 		AB000001 /* KeychainTo1PasswordApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KeychainTo1PasswordApp.swift; sourceTree = "<group>"; };
 		AB000002 /* ContentView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ContentView.swift; sourceTree = "<group>"; };
 		AB000003 /* DesignSystem.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DesignSystem.swift; sourceTree = "<group>"; };
-		AB000004 /* KeychainItem.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KeychainItem.swift; sourceTree = "<group>"; };
+		AB000004 /* Credential.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Credential.swift; sourceTree = "<group>"; };
 		AB000005 /* MigrationState.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MigrationState.swift; sourceTree = "<group>"; };
-		AB000006 /* KeychainReader.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KeychainReader.swift; sourceTree = "<group>"; };
+		AB000006 /* PasswordsCSV.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PasswordsCSV.swift; sourceTree = "<group>"; };
 		AB000007 /* OnePasswordWriter.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OnePasswordWriter.swift; sourceTree = "<group>"; };
 		AB000008 /* MigrationManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MigrationManager.swift; sourceTree = "<group>"; };
 		AB000009 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
 		AB00000A /* KeychainTo1Password.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = KeychainTo1Password.entitlements; sourceTree = "<group>"; };
 		AB00000B /* KeychainTo1Password.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = KeychainTo1Password.app; sourceTree = BUILT_PRODUCTS_DIR; };
-		AB00000C /* Protocols.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Protocols.swift; sourceTree = "<group>"; };
 		AB00000D /* OPCLIRunner.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OPCLIRunner.swift; sourceTree = "<group>"; };
 		AB00000E /* OnePasswordReader.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OnePasswordReader.swift; sourceTree = "<group>"; };
-		AB00000F /* KeychainWriter.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KeychainWriter.swift; sourceTree = "<group>"; };
+		AB00000F /* HandoffFile.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HandoffFile.swift; sourceTree = "<group>"; };
 		AB000010 /* OPVault.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OPVault.swift; sourceTree = "<group>"; };
-		CD000001 /* KeychainReaderTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KeychainReaderTests.swift; sourceTree = "<group>"; };
-		CD000002 /* OnePasswordWriterTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OnePasswordWriterTests.swift; sourceTree = "<group>"; };
+		CD000001 /* PasswordsCSVTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PasswordsCSVTests.swift; sourceTree = "<group>"; };
 		CD000003 /* MigrationManagerTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MigrationManagerTests.swift; sourceTree = "<group>"; };
-		CD000004 /* IntegrationTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = IntegrationTests.swift; sourceTree = "<group>"; };
-		CD000005 /* Mocks.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Mocks.swift; sourceTree = "<group>"; };
+		CD000004 /* MigrationFlowTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MigrationFlowTests.swift; sourceTree = "<group>"; };
 		CD000006 /* KeychainTo1PasswordTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = KeychainTo1PasswordTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 /* End PBXFileReference section */
 
@@ -115,7 +109,7 @@
 		AD000004 /* Models */ = {
 			isa = PBXGroup;
 			children = (
-				AB000004 /* KeychainItem.swift */,
+				AB000004 /* Credential.swift */,
 				AB000005 /* MigrationState.swift */,
 				AB000010 /* OPVault.swift */,
 			);
@@ -126,12 +120,11 @@
 			isa = PBXGroup;
 			children = (
 				AB00000D /* OPCLIRunner.swift */,
-				AB000006 /* KeychainReader.swift */,
-				AB00000F /* KeychainWriter.swift */,
+				AB000006 /* PasswordsCSV.swift */,
+				AB00000F /* HandoffFile.swift */,
 				AB00000E /* OnePasswordReader.swift */,
 				AB000007 /* OnePasswordWriter.swift */,
 				AB000008 /* MigrationManager.swift */,
-				AB00000C /* Protocols.swift */,
 			);
 			path = Services;
 			sourceTree = "<group>";
@@ -148,11 +141,9 @@
 		AD000007 /* KeychainTo1PasswordTests */ = {
 			isa = PBXGroup;
 			children = (
-				CD000001 /* KeychainReaderTests.swift */,
-				CD000002 /* OnePasswordWriterTests.swift */,
+				CD000001 /* PasswordsCSVTests.swift */,
 				CD000003 /* MigrationManagerTests.swift */,
-				CD000004 /* IntegrationTests.swift */,
-				CD000005 /* Mocks.swift */,
+				CD000004 /* MigrationFlowTests.swift */,
 			);
 			path = KeychainTo1PasswordTests;
 			sourceTree = "<group>";
@@ -259,15 +250,14 @@
 				AA000001 /* KeychainTo1PasswordApp.swift in Sources */,
 				AA000002 /* ContentView.swift in Sources */,
 				AA000003 /* DesignSystem.swift in Sources */,
-				AA000004 /* KeychainItem.swift in Sources */,
+				AA000004 /* Credential.swift in Sources */,
 				AA000005 /* MigrationState.swift in Sources */,
-				AA000006 /* KeychainReader.swift in Sources */,
+				AA000006 /* PasswordsCSV.swift in Sources */,
 				AA000007 /* OnePasswordWriter.swift in Sources */,
 				AA000008 /* MigrationManager.swift in Sources */,
-				AA00000A /* Protocols.swift in Sources */,
 				AA00000B /* OPCLIRunner.swift in Sources */,
 				AA00000C /* OnePasswordReader.swift in Sources */,
-				AA00000D /* KeychainWriter.swift in Sources */,
+				AA00000D /* HandoffFile.swift in Sources */,
 				AA00000E /* OPVault.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
@@ -276,11 +266,9 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
-				CC000001 /* KeychainReaderTests.swift in Sources */,
-				CC000002 /* OnePasswordWriterTests.swift in Sources */,
+				CC000001 /* PasswordsCSVTests.swift in Sources */,
 				CC000003 /* MigrationManagerTests.swift in Sources */,
-				CC000004 /* IntegrationTests.swift in Sources */,
-				CC000005 /* Mocks.swift in Sources */,
+				CC000004 /* MigrationFlowTests.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -347,7 +335,7 @@
 				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
 				GCC_WARN_UNUSED_FUNCTION = YES;
 				GCC_WARN_UNUSED_VARIABLE = YES;
-				MACOSX_DEPLOYMENT_TARGET = 14.0;
+				MACOSX_DEPLOYMENT_TARGET = 15.0;
 				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
 				MTL_FAST_MATH = YES;
 				ONLY_ACTIVE_ARCH = YES;
@@ -403,7 +391,7 @@
 				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
 				GCC_WARN_UNUSED_FUNCTION = YES;
 				GCC_WARN_UNUSED_VARIABLE = YES;
-				MACOSX_DEPLOYMENT_TARGET = 14.0;
+				MACOSX_DEPLOYMENT_TARGET = 15.0;
 				MTL_ENABLE_DEBUG_INFO = NO;
 				MTL_FAST_MATH = YES;
 				SDKROOT = macosx;
@@ -419,7 +407,7 @@
 				CODE_SIGN_ENTITLEMENTS = KeychainTo1Password/KeychainTo1Password.entitlements;
 				CODE_SIGN_STYLE = Automatic;
 				COMBINE_HIDPI_IMAGES = YES;
-				CURRENT_PROJECT_VERSION = 2;
+				CURRENT_PROJECT_VERSION = 3;
 				DEVELOPMENT_TEAM = "";
 				ENABLE_HARDENED_RUNTIME = YES;
 				GENERATE_INFOPLIST_FILE = YES;
@@ -430,7 +418,7 @@
 					"$(inherited)",
 					"@executable_path/../Frameworks",
 				);
-				MARKETING_VERSION = 2.0.0;
+				MARKETING_VERSION = 3.0.0;
 				PRODUCT_BUNDLE_IDENTIFIER = net.digitalnoise.KeychainTo1Password;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SWIFT_EMIT_LOC_STRINGS = YES;
@@ -447,7 +435,7 @@
 				CODE_SIGN_ENTITLEMENTS = KeychainTo1Password/KeychainTo1Password.entitlements;
 				CODE_SIGN_STYLE = Automatic;
 				COMBINE_HIDPI_IMAGES = YES;
-				CURRENT_PROJECT_VERSION = 2;
+				CURRENT_PROJECT_VERSION = 3;
 				DEVELOPMENT_TEAM = "";
 				ENABLE_HARDENED_RUNTIME = YES;
 				GENERATE_INFOPLIST_FILE = YES;
@@ -458,7 +446,7 @@
 					"$(inherited)",
 					"@executable_path/../Frameworks",
 				);
-				MARKETING_VERSION = 2.0.0;
+				MARKETING_VERSION = 3.0.0;
 				PRODUCT_BUNDLE_IDENTIFIER = net.digitalnoise.KeychainTo1Password;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SWIFT_EMIT_LOC_STRINGS = YES;
@@ -475,7 +463,7 @@
 				CURRENT_PROJECT_VERSION = 1;
 				DEVELOPMENT_TEAM = "";
 				GENERATE_INFOPLIST_FILE = YES;
-				MACOSX_DEPLOYMENT_TARGET = 14.0;
+				MACOSX_DEPLOYMENT_TARGET = 15.0;
 				MARKETING_VERSION = 1.0.0;
 				PRODUCT_BUNDLE_IDENTIFIER = net.digitalnoise.KeychainTo1PasswordTests;
 				PRODUCT_NAME = "$(TARGET_NAME)";
@@ -494,7 +482,7 @@
 				CURRENT_PROJECT_VERSION = 1;
 				DEVELOPMENT_TEAM = "";
 				GENERATE_INFOPLIST_FILE = YES;
-				MACOSX_DEPLOYMENT_TARGET = 14.0;
+				MACOSX_DEPLOYMENT_TARGET = 15.0;
 				MARKETING_VERSION = 1.0.0;
 				PRODUCT_BUNDLE_IDENTIFIER = net.digitalnoise.KeychainTo1PasswordTests;
 				PRODUCT_NAME = "$(TARGET_NAME)";

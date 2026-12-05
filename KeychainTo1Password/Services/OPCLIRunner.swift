@@ -2,8 +2,8 @@
 //  OPCLIRunner.swift
 //  KeychainTo1Password
 //
-//  Shared runner for the `op` CLI. Uses 1Password desktop app integration
-//  for authentication (biometric unlock) — no service account token needed.
+//  Runs the `op` CLI. Uses 1Password desktop app integration for authentication
+//  (biometric unlock): no service account token.
 //  Requires: `op` CLI installed + 1Password desktop integration enabled.
 //
 //  Created by Jordan Koch on 5/14/26.
@@ -12,7 +12,25 @@
 
 import Foundation
 
-final class OPCLIRunner: @unchecked Sendable {
+/// The `op` CLI as the rest of the app sees it (tests supply a scripted one).
+protocol OPRunning: Sendable {
+    func run(_ arguments: [String], stdin: Data?) async -> (stdout: String, stderr: String, status: Int32)
+}
+
+extension OPRunning {
+    func runJSON<T: Decodable>(_ arguments: [String], as type: T.Type) async throws -> T {
+        let (stdout, stderr, status) = await run(arguments, stdin: nil)
+        guard status == 0 else {
+            throw OPCLIRunner.CLIError.commandFailed(stderr.isEmpty ? "Command failed with status \(status)" : stderr)
+        }
+        guard let data = stdout.data(using: .utf8), !data.isEmpty else {
+            throw OPCLIRunner.CLIError.commandFailed("Empty response from op CLI")
+        }
+        return try JSONDecoder().decode(T.self, from: data)
+    }
+}
+
+final class OPCLIRunner: OPRunning, @unchecked Sendable {
 
     enum CLIError: LocalizedError {
         case notFound
@@ -34,74 +52,57 @@ final class OPCLIRunner: @unchecked Sendable {
     private let opPath: String
 
     init() throws {
-        let paths = [
-            "/opt/homebrew/bin/op",
-            "/usr/local/bin/op",
-            "/usr/bin/op"
-        ]
-        guard let found = paths.first(where: { FileManager.default.fileExists(atPath: $0) }) else {
+        let paths = ["/opt/homebrew/bin/op", "/usr/local/bin/op", "/usr/bin/op"]
+        guard let found = paths.first(where: { FileManager.default.isExecutableFile(atPath: $0) }) else {
             throw CLIError.notFound
         }
         opPath = found
     }
 
     func verifyAuth() async throws {
-        let (_, stderr, status) = await run(["whoami"])
-        guard status == 0 else {
-            throw CLIError.authFailed(stderr)
-        }
+        let (_, stderr, status) = await run(["whoami"], stdin: nil)
+        guard status == 0 else { throw CLIError.authFailed(stderr) }
     }
 
-    func run(_ arguments: [String], stdin: Data? = nil) async -> (stdout: String, stderr: String, status: Int32) {
-        await withCheckedContinuation { continuation in
-            let process = Process()
-            process.executableURL = URL(fileURLWithPath: opPath)
-            process.arguments = arguments
-            process.environment = ProcessInfo.processInfo.environment
-
-            let stdoutPipe = Pipe()
-            let stderrPipe = Pipe()
-            process.standardOutput = stdoutPipe
-            process.standardError = stderrPipe
-
-            // Route secrets to the child via stdin (never argv, which is
-            // world-readable through `ps`).
-            let stdinPipe: Pipe? = (stdin != nil) ? Pipe() : nil
-            if let stdinPipe = stdinPipe {
-                process.standardInput = stdinPipe
-            }
-
-            do {
-                try process.run()
-
-                if let stdin = stdin, let stdinPipe = stdinPipe {
-                    stdinPipe.fileHandleForWriting.write(stdin)
-                    stdinPipe.fileHandleForWriting.closeFile()
-                }
-
-                process.waitUntilExit()
-
-                let stdoutData = stdoutPipe.fileHandleForReading.readDataToEndOfFile()
-                let stderrData = stderrPipe.fileHandleForReading.readDataToEndOfFile()
-
-                let stdout = String(data: stdoutData, encoding: .utf8) ?? ""
-                let stderr = String(data: stderrData, encoding: .utf8) ?? ""
-
-                continuation.resume(returning: (stdout, stderr, process.terminationStatus))
-            } catch {
-                continuation.resume(returning: ("", error.localizedDescription, -1))
+    /// Run `op`. Secrets go to the child on stdin, never in argv (argv is readable by every process through `ps`).
+    func run(_ arguments: [String], stdin: Data?) async -> (stdout: String, stderr: String, status: Int32) {
+        let path = opPath
+        return await withCheckedContinuation { continuation in
+            DispatchQueue.global(qos: .userInitiated).async {
+                continuation.resume(returning: Self.runBlocking(path, arguments, stdin))
             }
         }
     }
 
-    func runJSON<T: Decodable>(_ arguments: [String], as type: T.Type) async throws -> T {
-        let (stdout, stderr, status) = await run(arguments)
-        guard status == 0 else {
-            throw CLIError.commandFailed(stderr.isEmpty ? "Command failed with status \(status)" : stderr)
+    private final class Output: @unchecked Sendable { var data = Data() }
+
+    private static func runBlocking(_ path: String, _ arguments: [String], _ stdin: Data?) -> (String, String, Int32) {
+        let process = Process()
+        process.executableURL = URL(fileURLWithPath: path)
+        process.arguments = arguments
+        process.environment = ProcessInfo.processInfo.environment
+
+        let stdoutPipe = Pipe(), stderrPipe = Pipe()
+        process.standardOutput = stdoutPipe
+        process.standardError = stderrPipe
+        let stdinPipe: Pipe? = stdin != nil ? Pipe() : nil
+        process.standardInput = stdinPipe ?? FileHandle.nullDevice
+
+        do { try process.run() } catch { return ("", error.localizedDescription, -1) }
+
+        // Both pipes are drained while the child runs. Reading only after it exits deadlocks as soon as the
+        // output passes the pipe buffer (64 KB): a vault listing of a few hundred items is enough.
+        let out = Output(), err = Output()
+        let readers = DispatchGroup()
+        DispatchQueue.global().async(group: readers) { out.data = stdoutPipe.fileHandleForReading.readDataToEndOfFile() }
+        DispatchQueue.global().async(group: readers) { err.data = stderrPipe.fileHandleForReading.readDataToEndOfFile() }
+
+        if let stdin, let stdinPipe {
+            try? stdinPipe.fileHandleForWriting.write(contentsOf: stdin)
+            try? stdinPipe.fileHandleForWriting.close()
         }
-        guard let data = stdout.data(using: .utf8), !data.isEmpty else {
-            throw CLIError.commandFailed("Empty response from op CLI")
-        }
-        return try JSONDecoder().decode(T.self, from: data)
+        process.waitUntilExit()
+        readers.wait()
+        return (String(decoding: out.data, as: UTF8.self), String(decoding: err.data, as: UTF8.self), process.terminationStatus)
     }
 }
