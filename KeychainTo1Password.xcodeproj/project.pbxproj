@@ -23,6 +23,7 @@
 		CC000001 /* PasswordsCSVTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = CD000001 /* PasswordsCSVTests.swift */; };
 		CC000003 /* MigrationManagerTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = CD000003 /* MigrationManagerTests.swift */; };
 		CC000004 /* MigrationFlowTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = CD000004 /* MigrationFlowTests.swift */; };
+		CC0000A4 /* CategoryTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = CD0000A4 /* CategoryTests.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -54,6 +55,7 @@
 		CD000001 /* PasswordsCSVTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PasswordsCSVTests.swift; sourceTree = "<group>"; };
 		CD000003 /* MigrationManagerTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MigrationManagerTests.swift; sourceTree = "<group>"; };
 		CD000004 /* MigrationFlowTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MigrationFlowTests.swift; sourceTree = "<group>"; };
+		CD0000A4 /* CategoryTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CategoryTests.swift; sourceTree = "<group>"; };
 		CD000006 /* KeychainTo1PasswordTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = KeychainTo1PasswordTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 /* End PBXFileReference section */
 
@@ -144,6 +146,7 @@
 				CD000001 /* PasswordsCSVTests.swift */,
 				CD000003 /* MigrationManagerTests.swift */,
 				CD000004 /* MigrationFlowTests.swift */,
+				CD0000A4 /* CategoryTests.swift */,
 			);
 			path = KeychainTo1PasswordTests;
 			sourceTree = "<group>";
@@ -269,6 +272,7 @@
 				CC000001 /* PasswordsCSVTests.swift in Sources */,
 				CC000003 /* MigrationManagerTests.swift in Sources */,
 				CC000004 /* MigrationFlowTests.swift in Sources */,
+				CC0000A4 /* CategoryTests.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};

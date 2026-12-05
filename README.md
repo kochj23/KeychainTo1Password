@@ -8,8 +8,8 @@ Written by Jordan Koch.
 ![Swift](https://img.shields.io/badge/Swift-5.0-orange)
 ![License](https://img.shields.io/badge/license-MIT-green)
 
-> **Status (3.0.0):** rebuilt around the Passwords app's own CSV import and export. The tests cover both
-> directions against a scripted `op` CLI and invented data. It has not yet had wide use against real vaults:
+> **Status (3.0.0):** rebuilt around the Passwords app's own CSV import and export. The tests (44, in seven categories) cover
+> both directions against a scripted `op` CLI and invented data. It has not yet had wide use against real vaults:
 > try it on two or three logins before you trust it with everything.
 
 ## How it works, and why
@@ -51,6 +51,21 @@ cd KeychainTo1Password
 xcodebuild -scheme KeychainTo1Password -configuration Release build
 xcodebuild test -scheme KeychainTo1Password -destination 'platform=macOS'
 ```
+
+## Testing
+
+44 tests, 0 failures. Every value in them is invented. No test runs the real `op`, and the app, when it is only
+hosting a test run, does not start `op` either.
+
+| Category | Tests | What it covers |
+|----------|------:|----------------|
+| **Unit** | 20 | The CSV reader and writer (quotes, commas, line breaks, CRLF, byte-order mark, columns by name, the wrong file), progress and state, a login's description never showing its password |
+| **Functional** | 6 | Both directions end to end against a scripted `op`: listing fetches no secrets, the import file holds what was chosen, duplicates and empty rows are skipped, a failed item is reported and the rest go on |
+| **Security** | 6 | The private file's permissions and backup flag, a hostile title never becoming an argument, an oversized file refused unread, only selected logins written, no secret in any error message, the test host staying away from `op` |
+| **Integration** | 4 | The runner against real child processes (`cat`, `ls`): stdin delivered intact, 2 MB of output without the old deadlock, exit status and stderr, a missing CLI |
+| **Performance** | 3 | 5,000 logins written and read back, one vault listing per import however large, a measured parse |
+| **Retry** | 3 | Running again after a partial failure creates only what failed, a vault that cannot be listed creates nothing and then succeeds, rewriting the import file replaces it |
+| **Frame** | 3 | The real window drawn offscreen in both directions, every card with a real size, a very long title staying inside its row |
 
 ## Security
 

@@ -12,8 +12,12 @@ import SwiftUI
 import UniformTypeIdentifiers
 
 struct ContentView: View {
-    @State private var manager = MigrationManager()
+    @State private var manager: MigrationManager
     @State private var showErrors = false
+
+    init(manager: MigrationManager = MigrationManager()) {
+        _manager = State(initialValue: manager)
+    }
 
     var body: some View {
         ZStack {
@@ -59,7 +63,7 @@ struct ContentView: View {
             }
         }
         .task {
-            await manager.initialize()
+            if !AppEnvironment.isTestHost { await manager.initialize() }
         }
         .sheet(isPresented: $showErrors) {
             ErrorListView(errors: manager.state.errors)

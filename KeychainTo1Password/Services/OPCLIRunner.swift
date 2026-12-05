@@ -51,8 +51,9 @@ final class OPCLIRunner: OPRunning, @unchecked Sendable {
 
     private let opPath: String
 
-    init() throws {
-        let paths = ["/opt/homebrew/bin/op", "/usr/local/bin/op", "/usr/bin/op"]
+    /// - Parameter path: the executable to run; nil finds `op` in its usual places. Tests pass another program.
+    init(path: String? = nil) throws {
+        let paths = path.map { [$0] } ?? ["/opt/homebrew/bin/op", "/usr/local/bin/op", "/usr/bin/op"]
         guard let found = paths.first(where: { FileManager.default.isExecutableFile(atPath: $0) }) else {
             throw CLIError.notFound
         }

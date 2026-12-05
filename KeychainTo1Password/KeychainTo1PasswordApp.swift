@@ -8,6 +8,12 @@
 
 import SwiftUI
 
+enum AppEnvironment {
+    /// True when the app is only the host process of a test run. It must not reach `op` then: the tests
+    /// supply their own, and a test run should never ask 1Password for anything.
+    static let isTestHost = ProcessInfo.processInfo.environment["XCTestConfigurationFilePath"] != nil
+}
+
 @main
 struct KeychainTo1PasswordApp: App {
     var body: some Scene {
